@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy: #0c1f2b;
+  --color-navy-deep: #08151d;
+  --color-navy-soft: #163040;
+  --color-teal: #12b8a8;
+  --color-teal-dark: #0d9a8d;
+  --color-teal-light: #e7f7f4;
+  --color-cream: #f5f2ec;
+  --color-sand: #ece7de;
+  --color-ink: #12202a;
+  --color-muted: #5d6b73;
+  --color-line: #e4ddd2;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 12px 40px -18px rgb(12 31 43 / 0.22);
+  --shadow-lift: 0 18px 44px -16px rgb(12 31 43 / 0.28);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-cream);
+  color: var(--color-ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-teal) 30%, white);
+  color: var(--color-navy);
+}
+
+.container-site {
+  width: min(1140px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .container-site {
+    width: min(1140px, calc(100% - 3.5rem));
+  }
+}
+
+.organic-frame {
+  border-radius: 46% 54% 48% 52% / 42% 38% 62% 58%;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
