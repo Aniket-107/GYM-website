@@ -1,11 +1,23 @@
+import { useState } from 'react'
 import { FadeIn } from '../components/FadeIn'
 import { images } from '../data/images'
-import { Link } from 'react-router-dom'
-import { Target, Users, Zap, ShieldCheck } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Target, Users, Zap, ShieldCheck, ArrowLeft } from 'lucide-react'
+import { cn } from '../lib/cn'
 
 export default function AboutPage() {
+  const [isExiting, setIsExiting] = useState(false)
+  const navigate = useNavigate()
+
+  const handleBack = (e: React.MouseEvent) => {
+    e.preventDefault()
+    setIsExiting(true)
+    setTimeout(() => {
+      navigate('/#footer')
+    }, 500)
+  }
   return (
-    <article className="pb-20">
+    <article className={cn("pb-20 min-h-screen transition-opacity duration-500", isExiting ? "opacity-0" : "opacity-100")}>
       {/* Hero */}
       <section className="relative h-[60vh] min-h-[400px] w-full overflow-hidden bg-navy">
         <img
@@ -15,6 +27,9 @@ export default function AboutPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/40 to-transparent" />
         <div className="container-site relative flex h-full flex-col justify-end pb-16">
+          <a href="/#footer" onClick={handleBack} className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-cream/70 transition-colors hover:text-white w-fit cursor-pointer">
+            <ArrowLeft size={16} /> Back to Home
+          </a>
           <FadeIn>
             <h1 className="font-display text-[clamp(2.5rem,5vw,4rem)] font-bold tracking-tight text-white uppercase leading-[1.1]">
               About <span className="text-[#e60000]">Us</span>

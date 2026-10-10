@@ -62,7 +62,7 @@ export default function NutritionGuidesPage() {
     e.preventDefault()
     setIsExiting(true)
     setTimeout(() => {
-      navigate('/')
+      navigate('/#footer')
     }, 500)
   }
 
@@ -84,7 +84,7 @@ export default function NutritionGuidesPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-cream via-navy/50 to-transparent" />
         <div className="container-site relative flex h-full flex-col justify-end pb-12">
-          <a href="/" onClick={handleBack} className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-cream/70 transition-colors hover:text-white w-fit cursor-pointer">
+          <a href="/#footer" onClick={handleBack} className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-cream/70 transition-colors hover:text-white w-fit cursor-pointer">
             <ArrowLeft size={16} /> Back to Home
           </a>
           <FadeIn>

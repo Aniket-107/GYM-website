@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { FadeIn } from '../components/FadeIn'
 import { images } from '../data/images'
-import { Briefcase, MapPin, Clock, Send, Mail, Phone } from 'lucide-react'
+import { Briefcase, MapPin, Send, Mail, Phone, ArrowLeft } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { cn } from '../lib/cn'
 
 const jobs = [
   {
@@ -73,6 +75,16 @@ const jobs = [
 export default function CareersPage() {
   const [selectedJob, setSelectedJob] = useState<string>('')
   const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success'>('idle')
+  const [isExiting, setIsExiting] = useState(false)
+  const navigate = useNavigate()
+
+  const handleBack = (e: React.MouseEvent) => {
+    e.preventDefault()
+    setIsExiting(true)
+    setTimeout(() => {
+      navigate('/#footer')
+    }, 500)
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -84,7 +96,7 @@ export default function CareersPage() {
   }
 
   return (
-    <article className="pb-20">
+    <article className={cn("pb-20 min-h-screen transition-opacity duration-500", isExiting ? "opacity-0" : "opacity-100")}>
       {/* Hero */}
       <section className="relative h-[50vh] min-h-[400px] w-full overflow-hidden bg-navy">
         <img
@@ -94,6 +106,9 @@ export default function CareersPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/40 to-transparent" />
         <div className="container-site relative flex h-full flex-col justify-end pb-16">
+          <a href="/#footer" onClick={handleBack} className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-cream/70 transition-colors hover:text-white w-fit cursor-pointer">
+            <ArrowLeft size={16} /> Back to Home
+          </a>
           <FadeIn>
             <h1 className="font-display text-[clamp(2.5rem,5vw,4rem)] font-bold tracking-tight text-white uppercase leading-[1.1]">
               Build Stronger People.<br />
@@ -134,7 +149,7 @@ export default function CareersPage() {
             <FadeIn>
               <h2 className="font-display text-2xl font-bold uppercase tracking-tight text-navy mb-6">Open Positions</h2>
               <div className="space-y-6">
-                {jobs.map((job, i) => (
+                {jobs.map((job) => (
                   <div key={job.id} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy/5 transition-all hover:shadow-md">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div>

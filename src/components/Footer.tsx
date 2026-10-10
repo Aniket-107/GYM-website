@@ -71,7 +71,7 @@ const socials = [
 
 export function Footer() {
   return (
-    <footer className="mt-8 border-t border-navy/8 bg-white overflow-hidden relative">
+    <footer id="footer" className="mt-8 border-t border-navy/8 bg-white overflow-hidden relative">
       {/* Decorative blobs */}
       <div className="pointer-events-none absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-teal/5 blur-[80px]" />
       

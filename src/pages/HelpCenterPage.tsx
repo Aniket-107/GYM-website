@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { FadeIn } from '../components/FadeIn'
 import { images } from '../data/images'
-import { Search, ChevronDown, MessageSquare } from 'lucide-react'
+import { Search, ChevronDown, MessageSquare, ArrowLeft } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { cn } from '../lib/cn'
 
 const faqs = [
@@ -70,6 +71,16 @@ const faqs = [
 export default function HelpCenterPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [isExiting, setIsExiting] = useState(false)
+  const navigate = useNavigate()
+
+  const handleBack = (e: React.MouseEvent) => {
+    e.preventDefault()
+    setIsExiting(true)
+    setTimeout(() => {
+      navigate('/#footer')
+    }, 500)
+  }
 
   const filteredFaqs = faqs.filter(faq => 
     faq.question.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -80,7 +91,7 @@ export default function HelpCenterPage() {
   const categories = Array.from(new Set(filteredFaqs.map(f => f.category)))
 
   return (
-    <article className="pb-20 min-h-screen bg-cream">
+    <article className={cn("pb-20 min-h-screen bg-cream transition-opacity duration-500", isExiting ? "opacity-0" : "opacity-100")}>
       {/* Hero */}
       <section className="relative h-[40vh] min-h-[300px] w-full overflow-hidden bg-navy">
         <img
@@ -90,6 +101,9 @@ export default function HelpCenterPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-cream via-navy/80 to-transparent" />
         <div className="container-site relative flex h-full flex-col justify-end pb-12">
+          <a href="/#footer" onClick={handleBack} className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-cream/70 transition-colors hover:text-white w-fit cursor-pointer">
+            <ArrowLeft size={16} /> Back to Home
+          </a>
           <FadeIn>
             <h1 className="font-display text-[clamp(2.5rem,5vw,4rem)] font-bold tracking-tight text-white uppercase leading-[1.1]">
               How can we <span className="text-teal">Help?</span>

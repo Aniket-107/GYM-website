@@ -19,6 +19,8 @@ import BlogPage from './pages/BlogPage'
 import NutritionGuidesPage from './pages/NutritionGuidesPage'
 import HelpCenterPage from './pages/HelpCenterPage'
 
+import PlanDetailsPage from './pages/PlanDetailsPage'
+
 export default function App() {
   return (
     <Router>
@@ -53,6 +55,8 @@ export default function App() {
             <Route path="/coaches/marcus-thorne" element={<MarcusThornePage />} />
             <Route path="/coaches/elena-rodriguez" element={<ElenaRodriguezPage />} />
             <Route path="/coaches/david-chen" element={<DavidChenPage />} />
+            
+            <Route path="/plans/:planId/:billing" element={<PlanDetailsPage />} />
           </Routes>
         </main>
         

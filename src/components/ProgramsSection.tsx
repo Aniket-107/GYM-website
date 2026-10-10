@@ -1,6 +1,6 @@
-import { ArrowRight, Play } from 'lucide-react'
+import { useRef, useEffect } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { programs } from '../data/content'
-import { images } from '../data/images'
 import { FadeIn } from './FadeIn'
 import { cn } from '../lib/cn'
 import { TiltCard } from './TiltCard'
@@ -58,6 +58,73 @@ export function ProgramCard({ title, description, meta, image, alt, id }: {
   )
 }
 
+export function MemberStoryVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const containerRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          videoRef.current?.play().catch(() => {
+            // Autoplay might fail, handle gracefully
+          })
+        } else {
+          videoRef.current?.pause()
+        }
+      },
+      { threshold: 0.5 }
+    )
+    
+    if (containerRef.current) {
+      observer.observe(containerRef.current)
+    }
+    
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <TiltCard className="h-full">
+      <article ref={containerRef} className="relative h-full min-h-[400px] overflow-hidden rounded-[1.25rem] group shadow-md transition-shadow duration-500 hover:shadow-xl">
+        <video
+          ref={videoRef}
+          src="/member-story.mp4"
+          className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-[1.02]"
+          muted
+          playsInline
+          loop
+        />
+
+        <div className="relative flex h-full flex-col justify-between p-7 lg:p-10 pointer-events-none">
+          
+          <div className="flex justify-between items-start">
+            <span className="inline-flex items-center gap-2 rounded-full bg-navy/60 backdrop-blur-md px-3 py-1.5 text-[0.65rem] font-bold tracking-widest text-white uppercase ring-1 ring-white/20 shadow-md">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#e60000] animate-pulse" />
+              Member Story
+            </span>
+            
+            <div className="flex items-center gap-1.5 rounded-full bg-navy/60 backdrop-blur-md px-2.5 py-1 text-[0.65rem] font-semibold text-white/90 ring-1 ring-white/20 shadow-md">
+              3:24 MIN
+            </div>
+          </div>
+
+          <div className="mt-auto">
+            <h3 className="font-display text-[clamp(1.6rem,2.5vw,2rem)] leading-[1.1] font-semibold tracking-tight text-white mb-3 drop-shadow-md [text-shadow:_0_2px_10px_rgb(0_0_0_/_60%)]">
+              Strong body.<br />
+              Strong mind.<br />
+              Better you.
+            </h3>
+            
+            <p className="max-w-[280px] text-[0.9rem] text-white/90 leading-relaxed font-medium drop-shadow-md [text-shadow:_0_1px_5px_rgb(0_0_0_/_60%)]">
+              Watch how our members rebuild their strength, energy, and confidence — one session at a time.
+            </p>
+          </div>
+        </div>
+      </article>
+    </TiltCard>
+  )
+}
+
 export function ProgramsSection() {
   return (
     <section id="programs" className="container-site py-10 md:py-20 scroll-mt-20">
@@ -89,51 +156,7 @@ export function ProgramsSection() {
 
         {/* Featured Video Card */}
         <FadeIn delay={200} className="min-h-[360px] h-full">
-          <TiltCard className="h-full">
-            <article className="relative h-full min-h-[400px] overflow-hidden rounded-[1.25rem] group cursor-pointer shadow-md transition-shadow duration-500 hover:shadow-xl">
-              <img
-                src={images.promo}
-                alt="Athletes training together in a modern gym"
-                className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-[1.02]"
-                loading="lazy"
-              />
-              {/* Elegant cinematic gradient */}
-              <div className="absolute inset-0 bg-gradient-to-t from-navy/95 via-navy/50 to-transparent transition-opacity duration-500 group-hover:opacity-90" />
-              <div className="absolute inset-0 bg-navy/10" />
-
-              <div className="relative flex h-full flex-col justify-between p-7 lg:p-10">
-                
-                <div className="flex justify-between items-start">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-navy/40 backdrop-blur-md px-3 py-1.5 text-[0.65rem] font-bold tracking-widest text-white uppercase ring-1 ring-white/10">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#e60000] animate-pulse" />
-                    Member Story
-                  </span>
-                  
-                  <div className="flex items-center gap-1.5 rounded-full bg-navy/40 backdrop-blur-md px-2.5 py-1 text-[0.65rem] font-semibold text-white/90 ring-1 ring-white/10">
-                    3:24 MIN
-                  </div>
-                </div>
-
-                <div className="mt-auto">
-                  <div className="mb-6">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-navy shadow-lg transition-transform duration-300 ease-out group-hover:scale-110">
-                      <Play size={18} fill="currentColor" className="ml-1" />
-                    </div>
-                  </div>
-
-                  <h3 className="font-display text-[clamp(1.6rem,2.5vw,2rem)] leading-[1.1] font-semibold tracking-tight text-white mb-3">
-                    Strong body.<br />
-                    Strong mind.<br />
-                    Better you.
-                  </h3>
-                  
-                  <p className="max-w-[280px] text-[0.9rem] text-white/70 leading-relaxed font-light">
-                    Watch how our members rebuild their strength, energy, and confidence — one session at a time.
-                  </p>
-                </div>
-              </div>
-            </article>
-          </TiltCard>
+          <MemberStoryVideo />
         </FadeIn>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { Menu, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Logo } from './Logo'
 
 const navLinks = [
@@ -17,6 +17,42 @@ export function Navbar() {
   const [activeSection, setActiveSection] = useState('')
   const [scrollDirection, setScrollDirection] = useState<'up' | 'down'>('up')
 
+  const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0, opacity: 0 })
+  const navRef = useRef<HTMLElement>(null)
+  const isNavigating = useRef(false)
+  const scrollTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const handleNavClick = (href: string) => {
+    const section = href.split('#')[1]
+    if (section) {
+      setActiveSection(section)
+      isNavigating.current = true
+      if (scrollTimeout.current) clearTimeout(scrollTimeout.current)
+      scrollTimeout.current = setTimeout(() => {
+        isNavigating.current = false
+      }, 1000)
+    }
+  }
+
+  useEffect(() => {
+    const updateIndicator = () => {
+      if (!navRef.current) return
+      const activeLink = navRef.current.querySelector(`a[data-section="${activeSection}"]`) as HTMLElement
+      if (activeLink) {
+        setIndicatorStyle({
+          left: activeLink.offsetLeft,
+          width: activeLink.offsetWidth,
+          opacity: 1
+        })
+      } else {
+        setIndicatorStyle(prev => ({ ...prev, opacity: 0 }))
+      }
+    }
+    updateIndicator()
+    window.addEventListener('resize', updateIndicator)
+    return () => window.removeEventListener('resize', updateIndicator)
+  }, [activeSection, scrolled])
+
   // Handle scroll detection and active section highlighting
   useEffect(() => {
     let lastScrollY = window.scrollY
@@ -30,6 +66,8 @@ export function Navbar() {
         setScrollDirection('up')
       }
       lastScrollY = currentScrollY
+
+      if (isNavigating.current) return
 
       // Section highlighting logic
       const sections = navLinks.map(link => link.href.split('#')[1]).filter(Boolean)
@@ -85,21 +123,34 @@ export function Navbar() {
         <Logo inverted={true} />
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <nav ref={navRef} className="hidden relative items-center gap-1 lg:flex" aria-label="Primary">
+          {/* Floating Indicator */}
+          <div 
+            className="absolute bottom-1 h-[3px] transition-all duration-300 ease-out pointer-events-none flex justify-center"
+            style={{
+              left: indicatorStyle.left,
+              width: indicatorStyle.width,
+              opacity: indicatorStyle.opacity,
+            }}
+          >
+            <div className="h-full w-4 rounded-t-md bg-[#e60000]" />
+          </div>
+
           {navLinks.map((link) => {
             const isActive = activeSection === link.href.split('#')[1]
             return (
               <a
                 key={link.href}
                 href={link.href}
+                data-section={link.href.split('#')[1]}
+                onClick={() => handleNavClick(link.href)}
                 className={`group relative px-4 py-2 text-[0.92rem] font-medium transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal rounded-full overflow-hidden ${
                   isActive ? 'text-teal' : 'text-cream/80 hover:text-white hover:bg-white/5 hover:shadow-[0_0_10px_rgba(255,255,255,0.05)]'
                 }`}
               >
                 <span className="relative z-10 transition-transform duration-300 group-hover:-translate-y-0.5 block">{link.label}</span>
-                <span className={`absolute bottom-1 left-1/2 h-[3px] -translate-x-1/2 rounded-t-md bg-teal transition-all duration-300 ease-out ${
-                  isActive ? 'w-4 opacity-100' : 'w-0 opacity-0 group-hover:w-full group-hover:opacity-20'
-                }`} />
+                {/* Hover indicator only */}
+                <span className={`absolute bottom-1 left-1/2 h-[3px] -translate-x-1/2 rounded-t-md bg-teal transition-all duration-300 ease-out w-0 opacity-0 group-hover:w-full group-hover:opacity-20`} />
               </a>
             )
           })}
@@ -152,7 +203,7 @@ export function Navbar() {
                 } ${
                   isActive ? 'bg-teal/20 text-teal shadow-[0_0_15px_rgba(18,184,168,0.15)] pl-6' : 'text-cream hover:bg-white/10 hover:pl-6'
                 }`}
-                onClick={() => setOpen(false)}
+                onClick={() => { setOpen(false); handleNavClick(link.href); }}
               >
                 {link.label}
               </a>

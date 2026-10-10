@@ -42,8 +42,8 @@ export function Hero() {
         {/* Right Column - Cutout Image */}
         <FadeIn delay={140} className="relative h-full flex items-end justify-center lg:justify-end -mb-1 mouse-parallax-reverse">
           <img
-            src="/hero_cutout.png"
-            alt="Muscular athlete back"
+            src="/hero_statue.png"
+            alt="Muscular classical statue"
             className="w-full max-w-[550px] object-contain lg:scale-105 lg:origin-bottom pointer-events-none transition-transform duration-500 ease-out drop-shadow-[0_20px_40px_rgba(17,17,17,0.3)]"
           />
         </FadeIn>

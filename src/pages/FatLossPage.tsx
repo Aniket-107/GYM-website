@@ -1,11 +1,24 @@
 import { ArrowLeft, CheckCircle2, Flame, Heart, Target } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { cn } from '../lib/cn'
 import { images } from '../data/images'
 import { FadeIn } from '../components/FadeIn'
 
 export default function FatLossPage() {
+  const [isExiting, setIsExiting] = useState(false)
+  const navigate = useNavigate()
+
+  const handleBack = (e: React.MouseEvent) => {
+    e.preventDefault()
+    setIsExiting(true)
+    setTimeout(() => {
+      navigate('/#programs')
+    }, 500)
+  }
+
   return (
-    <article className="pb-20">
+    <article className={cn("pb-20 transition-opacity duration-500", isExiting ? "opacity-0" : "opacity-100")}>
       {/* Hero */}
       <section className="relative h-[60vh] min-h-[400px] w-full overflow-hidden bg-navy">
         <img
@@ -15,9 +28,9 @@ export default function FatLossPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/40 to-transparent" />
         <div className="container-site relative flex h-full flex-col justify-end pb-16">
-          <Link to="/#programs" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-cream/70 transition-colors hover:text-white w-fit">
+          <a href="/#programs" onClick={handleBack} className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-cream/70 transition-colors hover:text-white w-fit cursor-pointer">
             <ArrowLeft size={16} /> Back to Programs
-          </Link>
+          </a>
           <FadeIn>
             <h1 className="font-display text-[clamp(2.5rem,5vw,4rem)] font-bold tracking-tight text-white uppercase leading-[1.1]">
               Fat Loss<br />
