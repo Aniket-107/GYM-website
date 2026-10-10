@@ -48,7 +48,7 @@ export const testimonials = [
     name: 'Maya Chen',
     goal: 'Lost 9 kg in 16 weeks',
     quote:
-      'Vitalize completely changed how I approach fitness. I finally have a routine I can actually stick with.',
+      'Diamond Pro gym completely changed how I approach fitness. I finally have a routine I can actually stick with.',
     rating: 5,
     avatar: images.testimonials[0],
   },
@@ -80,7 +80,7 @@ export const pricingPlans = [
   },
   {
     name: 'Pro',
-    price: '$29',
+    price: '₹2,799',
     period: '/ month',
     features: [
       'Personalized training',
@@ -92,7 +92,7 @@ export const pricingPlans = [
   },
   {
     name: 'Elite',
-    price: '$59',
+    price: '₹5,699',
     period: '/ month',
     features: ['1:1 coach pairing', 'Custom meal design', 'Priority support'],
     featured: false,

@@ -1,38 +1,113 @@
+import { useEffect, useRef, useState } from 'react'
 import { FadeIn } from './FadeIn'
+import { useMouseEffects } from '../hooks/useMouseEffects'
+import { TiltCard } from './TiltCard'
 
 const stats = [
-  { value: '150K+', label: 'Happy Members' },
-  { value: '98%', label: 'Success Rate' },
-  { value: '25M+', label: 'Workouts Completed' },
-  { value: '4.9/5', label: 'Member Rating' },
+  { value: 150, suffix: 'K+', label: 'Happy Members', description: 'Worldwide community' },
+  { value: 98, suffix: '%', label: 'Success Rate', description: 'Members who hit their goal' },
+  { value: 25, suffix: 'M+', label: 'Workouts Done', description: 'Across all programs' },
+  { value: 4.9, suffix: '/5', label: 'Member Rating', description: 'App Store average' },
 ] as const
 
-export function StatsSection() {
-  return (
-    <section className="container-site py-6 md:py-8">
-      <FadeIn>
-        <div className="relative overflow-hidden rounded-[1.75rem] bg-linear-to-br from-[#d8f3ee] via-[#eaf8f5] to-[#d3eee9] px-6 py-10 md:px-12 md:py-12">
-          <div className="pointer-events-none absolute -top-16 -left-10 h-48 w-48 rounded-full border border-teal/25" />
-          <div className="pointer-events-none absolute right-8 -bottom-20 h-56 w-56 rounded-full border border-teal/20" />
-          <div className="pointer-events-none absolute top-8 right-[18%] h-px w-24 bg-teal/30" />
+function AnimatedCounter({ target, suffix, started }: { target: number; suffix: string; started: boolean }) {
+  const [count, setCount] = useState(0)
+  const rafRef = useRef<number>(0)
 
-          <div className="relative grid items-center gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-            <h2 className="font-display text-[clamp(2rem,5vw,3.3rem)] leading-[0.92] font-extrabold tracking-tight text-navy uppercase">
-              Results That
-              <br />
-              Speak For
-              <br />
-              Themselves
-            </h2>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-8">
+  useEffect(() => {
+    if (!started) return
+    const duration = 2000
+    const startTime = performance.now()
+    const isDecimal = target % 1 !== 0
+
+    const update = (now: number) => {
+      const elapsed = now - startTime
+      const progress = Math.min(elapsed / duration, 1)
+      // Ease-out cubic
+      const eased = 1 - Math.pow(1 - progress, 3)
+      const current = isDecimal
+        ? Math.round(eased * target * 10) / 10
+        : Math.floor(eased * target)
+      setCount(current)
+      if (progress < 1) {
+        rafRef.current = requestAnimationFrame(update)
+      }
+    }
+
+    rafRef.current = requestAnimationFrame(update)
+    return () => cancelAnimationFrame(rafRef.current)
+  }, [started, target])
+
+  return (
+    <span>
+      {count}
+      {suffix}
+    </span>
+  )
+}
+
+export function StatsSection() {
+  const [started, setStarted] = useState(false)
+  const mouseRef = useMouseEffects<HTMLDivElement>()
+
+  useEffect(() => {
+    const el = mouseRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setStarted(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.3 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <section className="container-site py-12 md:py-16">
+      <FadeIn>
+        <div ref={mouseRef} className="relative overflow-hidden bg-navy text-white px-6 py-14 md:px-16 md:py-20">
+          {/* Subtle background texture/grid */}
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_50%,#000_20%,transparent_100%)]" />
+          
+          {/* Mouse Spotlight */}
+          <div className="pointer-events-none absolute inset-0 mouse-spotlight transition-opacity duration-300 opacity-60" />
+
+          <div className="relative grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] z-10">
+            {/* Left: Heading */}
+            <div>
+              <div className="inline-flex items-center gap-2 text-[#e60000] font-display text-lg font-bold tracking-widest uppercase mb-4">
+                <span className="text-white/40">//</span> Our Impact
+              </div>
+              <h2 className="font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[0.95] font-extrabold tracking-tight uppercase">
+                Results That
+                <br />
+                Speak For
+                <br />
+                <span className="text-[#e60000]">Themselves</span>
+              </h2>
+              <p className="mt-5 max-w-sm text-[0.95rem] text-white/60 leading-relaxed">
+                Real numbers from real members. No vanity metrics — just proof that the Diamond Pro gym method works. 
+                <span className="block mt-2 text-[0.75rem] text-white/40">* Sample figures for demonstration.</span>
+              </p>
+            </div>
+
+            {/* Right: Stats grid */}
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-12 z-10 relative">
               {stats.map((stat) => (
-                <div key={stat.label}>
-                  <dt className="sr-only">{stat.label}</dt>
-                  <dd className="font-display text-[clamp(1.9rem,4vw,2.7rem)] leading-none font-extrabold text-navy">
-                    {stat.value}
-                  </dd>
-                  <p className="mt-1.5 text-sm text-muted">{stat.label}</p>
-                </div>
+                <TiltCard key={stat.label} className="h-full">
+                  <div className="h-full group relative border-l-2 border-white/10 pl-6 transition-colors duration-500 hover:border-[#e60000]">
+                    <dt className="sr-only">{stat.label}</dt>
+                    <dd className="font-display text-[clamp(3rem,5vw,4rem)] leading-[0.85] font-extrabold tracking-tight text-white">
+                      <AnimatedCounter target={stat.value} suffix={stat.suffix} started={started} />
+                    </dd>
+                    <p className="mt-4 text-[0.9rem] font-bold tracking-widest text-white/90 uppercase">{stat.label}</p>
+                    <p className="mt-1.5 text-[0.85rem] text-white/50">{stat.description}</p>
+                  </div>
+                </TiltCard>
               ))}
             </dl>
           </div>

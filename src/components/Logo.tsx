@@ -1,3 +1,4 @@
+
 type LogoProps = {
   inverted?: boolean
   className?: string
@@ -5,23 +6,13 @@ type LogoProps = {
 
 export function Logo({ inverted = false, className = '' }: LogoProps) {
   return (
-    <a href="#top" className={`inline-flex items-center gap-2.5 ${className}`} aria-label="Vitalize home">
+    <a href="#top" className={`group inline-flex items-center gap-2.5 transition-transform duration-300 hover:scale-105 ${className}`} aria-label="Diamond Pro gym home">
       <span
-        className={`grid h-8 w-8 place-items-center rounded-lg ${
-          inverted ? 'bg-teal text-navy' : 'bg-navy text-teal'
-        }`}
-        aria-hidden="true"
-      >
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
-          <path d="M4.2 5h4.1L12 14.6 15.7 5h4.1l-6 14h-3.6L4.2 5z" />
-        </svg>
-      </span>
-      <span
-        className={`font-display text-[1.35rem] font-bold tracking-[0.18em] ${
-          inverted ? 'text-white' : 'text-navy'
+        className={`font-display text-[1.2rem] sm:text-[1.5rem] font-black tracking-tight uppercase transition-colors duration-300 ${
+          inverted ? 'text-white group-hover:text-[#e60000]' : 'text-navy group-hover:text-[#e60000]'
         }`}
       >
-        VITALIZE
+        Diamond Pro Gym
       </span>
     </a>
   )

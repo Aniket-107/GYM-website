@@ -8,7 +8,7 @@ type ProgramCardProps = {
 
 export function ProgramCard({ title, description, meta, image, alt }: ProgramCardProps) {
   return (
-    <article className="group min-w-[220px] overflow-hidden rounded-[1.25rem] bg-white shadow-[0_12px_32px_-20px_rgb(12_31_43/0.35)] transition-transform duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgb(12_31_43/0.4)]">
+    <article className="group min-w-[220px] overflow-hidden rounded-[1.25rem] bg-white shadow-[0_12px_32px_-20px_rgb(12_31_43/0.35)] transition-all duration-300 hover:-translate-y-2 hover:scale-[1.02] hover:shadow-[0_24px_50px_-20px_rgb(12_31_43/0.45)]">
       <div className="aspect-[5/4] overflow-hidden">
         <img
           src={image}

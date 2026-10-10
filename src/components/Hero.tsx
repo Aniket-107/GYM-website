@@ -1,61 +1,74 @@
-import { ArrowRight } from 'lucide-react'
-import { images } from '../data/images'
 import { FadeIn } from './FadeIn'
-import { ProgressCard } from './ProgressCard'
+import { useMouseEffects } from '../hooks/useMouseEffects'
+import { ArrowRight } from 'lucide-react'
 
 export function Hero() {
+  const mouseRef = useMouseEffects<HTMLElement>()
+
   return (
-    <section className="relative overflow-hidden pb-10 md:pb-14">
-      <div className="pointer-events-none absolute -top-24 right-[-8%] h-[420px] w-[420px] rounded-full bg-teal/15 blur-3xl" />
-      <div className="container-site grid items-center gap-10 pt-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:pt-8">
-        <FadeIn>
-          <h1 className="font-display text-[clamp(3.1rem,9vw,5.6rem)] leading-[0.88] font-extrabold tracking-tight text-navy uppercase">
-            Stronger
-            <br />
-            <span className="text-teal">Every Day.</span>
+    <section ref={mouseRef} className="relative overflow-hidden bg-cream pt-28 pb-0 md:pt-36 min-h-[90vh] flex flex-col justify-between">
+      {/* Background Spotlight */}
+      <div className="pointer-events-none absolute inset-0 mouse-spotlight transition-opacity duration-300 opacity-30" />
+      
+      {/* Main Content */}
+      <div className="container-site grid items-center gap-10 lg:grid-cols-2 relative z-10 flex-1">
+        
+        {/* Left Column - Text */}
+        <FadeIn className="pt-10 pb-20 lg:pr-10">
+          <h1 className="font-display uppercase text-[clamp(2.8rem,7vw,7rem)] leading-[0.88] font-bold tracking-normal text-navy">
+            PAIN IS <br />
+            <span className="text-[#e60000]">TEMPORARY.</span><br />
+            PRIDE IS FOREVER.
           </h1>
-          <p className="mt-5 max-w-md text-[1.05rem] leading-relaxed text-muted md:text-lg">
-            Personalized training. Smarter nutrition.
-            <br className="hidden sm:block" /> Real results that last.
-          </p>
-          <a
-            href="#pricing"
-            className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-navy px-6 text-[0.95rem] font-semibold text-white transition-all hover:bg-navy-soft hover:shadow-[0_10px_24px_-12px_rgb(12_31_43/0.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
-          >
-            Start Your Journey
-            <ArrowRight size={16} />
-          </a>
-          <div className="mt-7 flex items-center gap-3">
-            <div className="flex -space-x-2.5">
-              {images.avatars.map((src) => (
-                <img
-                  key={src}
-                  src={src}
-                  alt=""
-                  className="h-8 w-8 rounded-full border-2 border-cream object-cover"
-                  width={32}
-                  height={32}
-                />
-              ))}
-            </div>
-            <p className="max-w-[14rem] text-sm leading-snug text-muted">
-              Join <span className="font-semibold text-navy">150K+</span> members transforming their lives
+          
+          <div className="mt-10 flex flex-col gap-6">
+            <div className="h-[2px] w-12 bg-navy/20" />
+            <p className="max-w-md text-[1.05rem] leading-[1.6] text-navy/70 font-medium">
+              Every rep has a purpose. Every session builds a stronger version of you.
             </p>
+          </div>
+
+          <div className="mt-12">
+            <a
+              href="#pricing"
+              className="group inline-flex min-h-[56px] items-center justify-center gap-3 bg-[#e60000] px-10 text-[0.9rem] font-bold tracking-[0.15em] text-white uppercase transition-all duration-300 hover:bg-navy hover:-translate-y-1 hover:shadow-lg"
+            >
+              ENTER THE GYM
+              <ArrowRight size={16} className="transition-transform duration-300 ease-out group-hover:translate-x-1.5" />
+            </a>
           </div>
         </FadeIn>
 
-        <FadeIn delay={120} className="relative mx-auto w-full max-w-[540px]">
-          <div className="absolute top-[6%] right-[4%] h-[86%] w-[78%] organic-frame bg-teal/35" />
-          <div className="absolute top-[12%] right-[10%] h-[72%] w-[62%] organic-frame bg-teal/20 blur-[2px]" />
-          <div className="relative mx-auto aspect-[4/5] max-h-[560px] w-[min(100%,420px)] overflow-hidden organic-frame bg-sand">
-            <img
-              src={images.hero}
-              alt="Athlete training with a dumbbell in a bright studio"
-              className="h-full w-full object-cover object-[center_18%]"
-            />
-          </div>
-          <ProgressCard className="relative z-10 mx-auto -mt-16 sm:absolute sm:right-0 sm:bottom-6 sm:mx-0 sm:mt-0 lg:-right-1" />
+        {/* Right Column - Cutout Image */}
+        <FadeIn delay={140} className="relative h-full flex items-end justify-center lg:justify-end -mb-1 mouse-parallax-reverse">
+          <img
+            src="/hero_cutout.png"
+            alt="Muscular athlete back"
+            className="w-full max-w-[550px] object-contain lg:scale-105 lg:origin-bottom pointer-events-none transition-transform duration-500 ease-out drop-shadow-[0_20px_40px_rgba(17,17,17,0.3)]"
+          />
         </FadeIn>
+      </div>
+
+      {/* Bottom Bar Marquee */}
+      <div className="w-full bg-navy text-white overflow-hidden py-3.5 relative z-20 border-t-2 border-teal transition-colors duration-500 hover:bg-black">
+        <div className="flex w-max marquee-track">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="flex items-center gap-12 px-6 font-sans text-[0.95rem] font-semibold tracking-wider">
+              <span>Training</span>
+              <span className="text-white text-[0.6rem] opacity-70">▲</span>
+              <span>Cardio Zone</span>
+              <span className="text-white text-[0.6rem] opacity-70">▲</span>
+              <span>Weight Management</span>
+              <span className="text-white text-[0.6rem] opacity-70">▲</span>
+              <span>Nutrition Guidance</span>
+              <span className="text-white text-[0.6rem] opacity-70">▲</span>
+              <span>Muscle Gain</span>
+              <span className="text-white text-[0.6rem] opacity-70">▲</span>
+              <span>Transformation Programs</span>
+              <span className="text-white text-[0.6rem] opacity-70">▲</span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )

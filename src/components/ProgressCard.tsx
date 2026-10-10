@@ -17,7 +17,7 @@ export function ProgressCard({ className = '' }: { className?: string }) {
 
   return (
     <aside
-      className={`w-[min(100%,220px)] rounded-[1.35rem] border border-white/70 bg-white/95 p-4 shadow-[0_18px_40px_-20px_rgb(12_31_43/0.45)] backdrop-blur-sm ${className}`}
+      className={`group w-[min(100%,220px)] rounded-[1.35rem] border border-white/70 bg-white/95 p-4 shadow-[0_18px_40px_-20px_rgb(12_31_43/0.45)] backdrop-blur-sm transition-all duration-500 hover:-translate-y-2 hover:scale-[1.02] hover:shadow-[0_24px_50px_-20px_rgb(12_31_43/0.5)] ${className}`}
       aria-label="Today's progress summary"
     >
       <p className="text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">
@@ -33,7 +33,7 @@ export function ProgressCard({ className = '' }: { className?: string }) {
               cy="44"
               r={RADIUS}
               fill="none"
-              stroke="#12b8a8"
+              stroke="#e60000"
               strokeWidth="7"
               strokeLinecap="round"
               strokeDasharray={CIRCUMFERENCE}
