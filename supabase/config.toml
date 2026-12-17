@@ -1,0 +1,5 @@
+# Supabase configuration for admin/supabase Edge Functions
+# We verify the caller's JWT and owner role explicitly inside manage-staff via auth.getUser()
+# so both HS256 and asymmetric JWTs (sb_publishable_* keys) work cleanly.
+[functions.manage-staff]
+verify_jwt = false
