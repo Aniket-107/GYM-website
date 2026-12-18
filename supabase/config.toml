@@ -1,0 +1,2 @@
+[functions.activate-member-account]
+verify_jwt = false

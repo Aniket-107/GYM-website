@@ -1,78 +1,209 @@
-import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { pricingPlans } from '../data/content'
-import { ArrowLeft, CheckCircle2, Shield, CreditCard, Calendar } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useParams, useNavigate, Link } from 'react-router-dom'
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Clock,
+  Loader2,
+  MapPin,
+  Phone,
+  RefreshCw,
+} from 'lucide-react'
 import { FadeIn } from '../components/FadeIn'
 import { cn } from '../lib/cn'
+import { supabase } from '../lib/supabaseClient'
+import { useAuth } from '../context/useAuth'
+import type { SupabasePlanRow } from '../types/supabaseMember'
 
-const annualDiscounts: Record<string, string | null> = {
-  starter: null,
-  pro: '₹2,239',
-  elite: '₹4,559'
-}
-
-const annualTotals: Record<string, string | null> = {
-  starter: null,
-  pro: '₹26,868',
-  elite: '₹54,708'
-}
-
-const featureDescriptions: Record<string, string> = {
-  'Guided starter plan': 'A curated introductory routine to build momentum.',
-  'Habit tracker': 'Daily tracking tools to keep you consistent.',
-  'Community access': 'Join our exclusive member community for support.',
-  'Personalized training': 'Workouts tailored specifically to your body and goals.',
-  'Nutrition coaching': 'Expert guidance on macros, timing, and fuel.',
-  'Progress analytics': 'Track your strength gains and body composition.',
-  'Weekly check-ins': 'Accountability and adjustments every week.',
-  '1:1 coach pairing': 'A dedicated expert assigned exclusively to your success.',
-  'Custom meal design': 'Fully personalized meal plans updated as you progress.',
-  'Priority support': 'Direct, front-of-the-line access to your coaching team.'
+const DEFAULT_CONTACT_INFO = {
+  gymName: 'Diamond Pro Gym',
+  phone: '+91 98201 11000',
+  address: '2nd Floor, Zenith Arcade, Linking Road, Bandra West, Mumbai 400050',
 }
 
 export default function PlanDetailsPage() {
-  const { planId, billing } = useParams<{ planId: string; billing: string }>()
+  const { planId } = useParams<{ planId: string }>()
   const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
+
+  const [plan, setPlan] = useState<SupabasePlanRow | null>(null)
+  const [contactInfo, setContactInfo] = useState(DEFAULT_CONTACT_INFO)
+  const [loading, setLoading] = useState(Boolean(planId))
+  const [error, setError] = useState<string | null>(null)
   const [isExiting, setIsExiting] = useState(false)
+  const [reloadTick, setReloadTick] = useState(0)
 
-  // Find the plan based on planId param
-  const plan = pricingPlans.find(p => p.name.toLowerCase() === planId)
-  const isAnnual = billing === 'annual'
-  const annualPrice = plan ? annualDiscounts[plan.name.toLowerCase()] : null
-  const annualTotal = plan ? annualTotals[plan.name.toLowerCase()] : null
+  const handleRetry = () => {
+    setLoading(true)
+    setError(null)
+    setReloadTick((t) => t + 1)
+  }
 
-  // If plan not found, return to home
   useEffect(() => {
-    if (!plan) {
-      navigate('/')
+    if (!planId) return
+    let active = true
+
+    const loadPlan = async () => {
+      try {
+        const { data, error: fetchError } = await supabase
+          .from('plans')
+          .select(
+            'id, name, price, duration_days, period_label, features, active, featured, created_at, updated_at',
+          )
+          .eq('id', planId)
+          .eq('active', true)
+          .maybeSingle<SupabasePlanRow>()
+
+        if (!active) return
+        if (fetchError) {
+          setError(`Unable to load plan details: ${fetchError.message}`)
+          setPlan(null)
+        } else {
+          setPlan(data ?? null)
+          setError(null)
+        }
+      } catch (err) {
+        if (!active) return
+        setError(err instanceof Error ? err.message : 'Network error while loading plan details.')
+        setPlan(null)
+      } finally {
+        if (active) setLoading(false)
+      }
     }
-  }, [plan, navigate])
+
+    void loadPlan()
+
+    return () => {
+      active = false
+    }
+  }, [planId, reloadTick])
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+    let active = true
+
+    const loadGymSettings = async () => {
+      const { data } = await supabase
+        .from('gym_settings')
+        .select('gym_name, phone, address')
+        .eq('id', 1)
+        .maybeSingle<{ gym_name: string; phone: string; address: string }>()
+
+      if (!active || !data) return
+      setContactInfo({
+        gymName: data.gym_name || DEFAULT_CONTACT_INFO.gymName,
+        phone: data.phone || DEFAULT_CONTACT_INFO.phone,
+        address: data.address || DEFAULT_CONTACT_INFO.address,
+      })
+    }
+
+    void loadGymSettings()
+
+    return () => {
+      active = false
+    }
+  }, [isAuthenticated])
 
   const handleBack = (e: React.MouseEvent) => {
     e.preventDefault()
     setIsExiting(true)
     setTimeout(() => {
       navigate('/#pricing')
-    }, 500)
+    }, 300)
   }
 
-  if (!plan) return null
+  if (loading) {
+    return (
+      <article className="pb-20 min-h-screen bg-cream">
+        <div className="container-site pt-28 pb-12 flex flex-col items-center justify-center min-h-[50vh]">
+          <Loader2 size={32} className="animate-spin text-[#e60000]" />
+          <p className="mt-4 text-sm font-semibold text-navy">Loading membership plan...</p>
+        </div>
+      </article>
+    )
+  }
+
+  if (error) {
+    return (
+      <article className="pb-20 min-h-screen bg-cream">
+        <div className="container-site pt-28 pb-12">
+          <div className="mx-auto max-w-lg rounded-[2rem] bg-white p-8 text-center shadow-lg">
+            <AlertCircle size={32} className="mx-auto text-[#e60000]" />
+            <h1 className="mt-4 font-display text-3xl font-bold uppercase text-navy">
+              Could Not Load Plan
+            </h1>
+            <p className="mt-2 text-sm text-muted">{error}</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="inline-flex items-center gap-2 rounded-full bg-[#e60000] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#b30000] cursor-pointer"
+              >
+                <RefreshCw size={15} />
+                Retry
+              </button>
+              <Link
+                to="/#pricing"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-navy px-6 py-2.5 text-sm font-semibold text-navy hover:bg-sand"
+              >
+                Back to Pricing
+              </Link>
+            </div>
+          </div>
+        </div>
+      </article>
+    )
+  }
+
+  if (!plan) {
+    return (
+      <article className="pb-20 min-h-screen bg-cream">
+        <div className="container-site pt-28 pb-12">
+          <div className="mx-auto max-w-lg rounded-[2rem] bg-white p-8 text-center shadow-lg">
+            <h1 className="font-display text-3xl font-bold uppercase text-navy">Plan Not Found</h1>
+            <p className="mt-2 text-sm text-muted">
+              This membership plan may no longer be active or the link is invalid.
+            </p>
+            <Link
+              to="/#pricing"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-navy px-6 py-3 text-sm font-semibold text-white hover:bg-[#e60000]"
+            >
+              <ArrowLeft size={16} />
+              View Active Plans
+            </Link>
+          </div>
+        </div>
+      </article>
+    )
+  }
+
+  const features = Array.isArray(plan.features) ? plan.features : []
 
   return (
-    <article className={cn("pb-20 min-h-screen bg-cream transition-opacity duration-500", isExiting ? "opacity-0" : "opacity-100")}>
+    <article
+      className={cn(
+        'pb-20 min-h-screen bg-cream transition-opacity duration-300',
+        isExiting ? 'opacity-0' : 'opacity-100',
+      )}
+    >
       <div className="container-site pt-28 pb-12">
-        <a href="/#pricing" onClick={handleBack} className="mb-10 inline-flex items-center gap-2 text-sm font-bold text-navy hover:text-[#e60000] transition-colors cursor-pointer uppercase tracking-wider">
+        <a
+          href="/#pricing"
+          onClick={handleBack}
+          className="mb-10 inline-flex items-center gap-2 text-sm font-bold text-navy hover:text-[#e60000] transition-colors cursor-pointer uppercase tracking-wider"
+        >
           <ArrowLeft size={16} /> Back to Pricing
         </a>
-        
-        <div className="grid gap-16 lg:grid-cols-[1fr_420px] items-start">
+
+        <div className="grid gap-16 lg:grid-cols-[1fr_430px] items-start">
           {/* Main Content Area */}
           <div className="space-y-16">
             <FadeIn>
               <div>
                 <div className="flex flex-wrap items-center gap-3 mb-3">
                   <span className="text-sm font-bold tracking-[0.2em] text-[#e60000] uppercase">
-                    Your {plan.name} Membership
+                    Diamond Pro Gym Membership
                   </span>
                   {plan.featured && (
                     <span className="rounded-full bg-navy px-3 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase">
@@ -81,13 +212,15 @@ export default function PlanDetailsPage() {
                   )}
                 </div>
                 <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-navy uppercase leading-[1.05]">
-                  {plan.name} <span className="text-navy/30 block mt-2">{plan.name === 'Starter' ? 'Trial' : isAnnual ? 'Annual' : 'Monthly'}</span>
+                  {plan.name}{' '}
+                  <span className="text-navy/35 block mt-2">{plan.duration_days} Days</span>
                 </h1>
-                
+
                 <p className="mt-6 text-lg text-muted max-w-2xl leading-relaxed">
-                  {plan.name === 'Starter' && "Begin your fitness journey with our 14-day free trial. Build momentum with full access to guided starter programs, habit tracking, and community support."}
-                  {plan.name === 'Pro' && "Take your training to the next level. This plan provides personalized coaching, in-depth analytics, and weekly check-ins to ensure you hit your targets."}
-                  {plan.name === 'Elite' && "The ultimate hybrid coaching experience. Benefit from 1:1 coach pairing, custom meal design, and priority support for maximum, uncompromising results."}
+                  Visit or contact our front desk to enroll in the {plan.name} plan (₹
+                  {Number(plan.price).toLocaleString('en-IN')} {plan.period_label}). Once our team
+                  confirms your registration and payment, you can activate your online Member Portal
+                  account.
                 </p>
               </div>
             </FadeIn>
@@ -95,99 +228,98 @@ export default function PlanDetailsPage() {
             <FadeIn delay={100}>
               <div className="border-t-2 border-navy/10 pt-10">
                 <h2 className="font-display text-2xl md:text-3xl font-bold uppercase tracking-wide text-navy mb-8">
-                  What's Included
+                  What&apos;s Included
                 </h2>
-                <div className="grid gap-0 border-y border-navy/10 divide-y divide-navy/10">
-                  {plan.features.map((feature, i) => (
-                    <div key={i} className="flex gap-5 py-6 px-2 sm:px-4 transition-colors hover:bg-white/40">
-                      <div className="mt-0.5 shrink-0 text-[#e60000]">
-                        <CheckCircle2 size={24} strokeWidth={2.5} />
+                {features.length > 0 ? (
+                  <div className="grid gap-0 border-y border-navy/10 divide-y divide-navy/10">
+                    {features.map((feature, i) => (
+                      <div
+                        key={i}
+                        className="flex gap-5 py-6 px-2 sm:px-4 transition-colors hover:bg-white/40"
+                      >
+                        <div className="mt-0.5 shrink-0 text-[#e60000]">
+                          <CheckCircle2 size={24} strokeWidth={2.5} />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-navy text-lg">{feature}</h4>
+                        </div>
                       </div>
-                      <div>
-                        <h4 className="font-bold text-navy text-lg">{feature}</h4>
-                        {featureDescriptions[feature] && (
-                          <p className="mt-1 text-sm text-muted/90 leading-relaxed max-w-lg">{featureDescriptions[feature]}</p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted">
+                    Full Diamond Pro Gym facility access and coaching support included for{' '}
+                    {plan.duration_days} days.
+                  </p>
+                )}
               </div>
             </FadeIn>
           </div>
 
-          {/* Sidebar: Billing Summary */}
+          {/* Sidebar: Contact Info */}
           <FadeIn delay={200}>
-            <div className="sticky top-28 overflow-hidden rounded-[2rem] bg-navy p-8 md:p-10 text-white shadow-[0_20px_50px_-12px_rgba(12,31,43,0.5)]">
-              {/* Decorative background element */}
+            <div className="sticky top-28 overflow-hidden rounded-[2rem] bg-navy p-8 md:p-9 text-white shadow-[0_20px_50px_-12px_rgba(12,31,43,0.5)]">
               <div className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-[#e60000]/20 blur-3xl" />
-              
+
               <div className="relative z-10">
-                <h3 className="font-display text-lg font-bold uppercase tracking-widest mb-8 border-b border-white/10 pb-5 text-white/90">
-                  Membership Billing Summary
+                <h3 className="font-display text-lg font-bold uppercase tracking-widest mb-6 border-b border-white/10 pb-4 text-white/90">
+                  Contact Info
                 </h3>
-                
-                <div className="mb-8">
-                  {isAnnual && annualPrice ? (
-                    <div className="space-y-3">
-                      <div className="flex items-end gap-2">
-                        <span className="font-display text-5xl md:text-6xl font-extrabold text-white leading-none">{annualPrice}</span>
-                        <span className="text-white/60 mb-1.5 font-medium">/ month</span>
-                      </div>
-                      <div className="inline-block rounded-md bg-[#e60000] px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-white shadow-sm">
-                        Save 20% Annually
-                      </div>
+
+                <div className="space-y-5 text-sm text-white/85">
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/5 p-4">
+                    <Phone className="shrink-0 text-[#e60000] mt-0.5" size={18} />
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-white/60">
+                        Front Desk Phone
+                      </p>
+                      <a
+                        href={`tel:${contactInfo.phone.replace(/[^+\d]/g, '')}`}
+                        className="mt-1 inline-block text-base font-bold text-white hover:text-[#ffb703] transition-colors"
+                      >
+                        {contactInfo.phone}
+                      </a>
                     </div>
-                  ) : (
-                    <div className="flex items-end gap-2">
-                      <span className="font-display text-5xl md:text-6xl font-extrabold text-white leading-none">{plan.price}</span>
-                      <span className="text-white/60 mb-1.5 font-medium">{plan.period}</span>
+                  </div>
+
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/5 p-4">
+                    <MapPin className="shrink-0 text-[#e60000] mt-0.5" size={18} />
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-white/60">
+                        Club Address
+                      </p>
+                      <p className="mt-1 font-medium leading-relaxed text-white">
+                        {contactInfo.gymName}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-white/75">
+                        {contactInfo.address}
+                      </p>
                     </div>
-                  )}
+                  </div>
+
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/5 p-4">
+                    <Clock className="shrink-0 text-[#e60000] mt-0.5" size={18} />
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-white/60">
+                        Front Desk Hours
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-white/85">
+                        Mon – Fri: 6:00 AM – 10:00 PM
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-white/85">
+                        Sat – Sun: 8:00 AM – 8:00 PM
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                
-                <div className="space-y-5 mb-10 text-sm text-white/80 bg-white/5 rounded-2xl p-6 border border-white/10 backdrop-blur-sm">
-                  {plan.name === 'Starter' ? (
-                    <div className="flex gap-4 items-start">
-                      <Shield className="shrink-0 text-[#e60000] mt-0.5" size={20} />
-                      <span className="leading-relaxed">Includes a 14-day free trial. No credit card required. Upgrade anytime.</span>
-                    </div>
-                  ) : isAnnual && annualTotal ? (
-                    <>
-                      <div className="flex gap-4 items-start">
-                        <Calendar className="shrink-0 text-[#e60000] mt-0.5" size={20} />
-                        <span className="leading-relaxed"><strong>Billed Annually:</strong> {annualTotal} charged upfront for the entire year.</span>
-                      </div>
-                      <div className="flex gap-4 items-start">
-                        <CreditCard className="shrink-0 text-[#e60000] mt-0.5" size={20} />
-                        <span className="leading-relaxed">Renews automatically every 12 months until cancelled.</span>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex gap-4 items-start">
-                        <Calendar className="shrink-0 text-[#e60000] mt-0.5" size={20} />
-                        <span className="leading-relaxed"><strong>Billed Monthly:</strong> {plan.price} charged every month.</span>
-                      </div>
-                      <div className="flex gap-4 items-start">
-                        <CreditCard className="shrink-0 text-[#e60000] mt-0.5" size={20} />
-                        <span className="leading-relaxed">Renews automatically every month until cancelled.</span>
-                      </div>
-                    </>
-                  )}
-                </div>
-                
-                <button
-                  onClick={() => alert('Demo checkout flow.')}
-                  className="group relative flex w-full h-14 items-center justify-center overflow-hidden rounded-full bg-[#e60000] font-bold uppercase tracking-widest text-white transition-all hover:scale-[1.02] active:scale-95 shadow-lg shadow-red-900/30"
+
+                <a
+                  href={`tel:${contactInfo.phone.replace(/[^+\d]/g, '')}`}
+                  className="mt-7 flex w-full items-center justify-center gap-2 rounded-full bg-[#e60000] py-3.5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-[#b30000]"
                 >
-                  <span className="relative z-10">Proceed to Checkout</span>
-                  <div className="absolute inset-0 z-0 bg-gradient-to-r from-red-700 to-[#e60000] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                </button>
-                
-                <p className="mt-6 text-center text-[11px] font-medium text-white/40 tracking-wide uppercase">
-                  🔒 SSL encrypted · 30-day guarantee
-                </p>
+                  <Phone size={15} />
+                  Call Front Desk
+                </a>
               </div>
             </div>
           </FadeIn>

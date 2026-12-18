@@ -1,5 +1,6 @@
 import { Menu, X } from 'lucide-react'
 import { useEffect, useState, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { Logo } from './Logo'
 
 const navLinks = [
@@ -156,10 +157,17 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            to="/login"
+            className="btn-shine inline-flex min-h-10 items-center justify-center rounded-full bg-[#e60000] px-3.5 sm:px-5 text-xs sm:text-sm font-semibold text-white transition-all duration-300 hover:bg-[#b30000] hover:scale-105 hover:shadow-[0_0_20px_rgba(230,0,0,0.45)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e60000]"
+          >
+            Login
+          </Link>
+
           <a
             href="/#pricing"
-            className="btn-shine inline-flex min-h-10 items-center rounded-full bg-teal px-5 text-sm font-semibold text-navy transition-all duration-300 hover:bg-teal-light hover:scale-105 hover:shadow-[0_0_20px_rgba(18,184,168,0.4)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            className="btn-shine inline-flex min-h-10 items-center rounded-full bg-teal px-3.5 sm:px-5 text-xs sm:text-sm font-semibold text-navy transition-all duration-300 hover:bg-teal-light hover:scale-105 hover:shadow-[0_0_20px_rgba(18,184,168,0.4)] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
           >
             <span className="sm:hidden">Start</span>
             <span className="hidden sm:inline">Start Free Trial</span>
@@ -209,6 +217,15 @@ export function Navbar() {
               </a>
             )
           })}
+          <Link
+            to="/login"
+            onClick={() => setOpen(false)}
+            className={`mt-2 rounded-xl bg-[#e60000] px-4 py-3.5 text-center text-[1.05rem] font-semibold text-white transition-all duration-300 hover:bg-[#b30000] active:scale-95 transform ${
+              open ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+            }`}
+          >
+            Member Login
+          </Link>
         </nav>
       </div>
     </header>

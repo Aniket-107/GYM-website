@@ -4,6 +4,7 @@ import { images } from '../data/images'
 import { Search, ChevronDown, MessageSquare, ArrowLeft } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '../lib/cn'
+import { EnquiryForm } from '../components/EnquiryForm'
 
 const faqs = [
   {
@@ -179,23 +180,14 @@ export default function HelpCenterPage() {
             <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-teal/10 text-teal">
               <MessageSquare size={24} />
             </div>
-            <h3 className="font-display text-xl font-bold uppercase tracking-tight text-navy mb-2">Still need help?</h3>
+            <h3 className="font-display text-xl font-bold uppercase tracking-tight text-navy mb-2">
+              Still need help?
+            </h3>
             <p className="text-sm text-muted mb-6 leading-relaxed">
-              Can't find the answer you're looking for? Our support team is ready to help you with any questions.
+              Send an enquiry directly to the Diamond Pro Gym team and we&apos;ll get back to you.
             </p>
-            
-            <div className="space-y-4">
-              <button onClick={() => alert('Demo: Support chat not integrated.')} className="btn-shine flex w-full h-12 items-center justify-center rounded-full bg-navy font-semibold text-white transition-all hover:bg-navy-soft">
-                Start Live Chat
-              </button>
-              <a href="mailto:support@example.com" className="flex w-full h-12 items-center justify-center rounded-full border-2 border-navy text-navy font-semibold transition-all hover:bg-cream">
-                Email Support
-              </a>
-            </div>
-            
-            <p className="mt-6 text-xs text-center text-muted">
-              Average response time: Under 2 hours during business hours.
-            </p>
+
+            <EnquiryForm submitLabel="Send Enquiry" />
           </div>
         </div>
       </div>
